@@ -133,6 +133,11 @@
         insert = "bar";
         select = "underline";
       };
+      editor.indent-guides = {
+        render = true;
+        character = "╎";
+        skip-levers = 1;
+      };
       theme = "adwaita-dark";
     };
   };

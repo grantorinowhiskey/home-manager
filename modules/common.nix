@@ -184,6 +184,10 @@
     enableFishIntegration = true;
   };
 
+  programs.opencode = {
+    enable = true;
+  };
+  
   programs.starship = {
     enable = true;
     enableFishIntegration = true;

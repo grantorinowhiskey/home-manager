@@ -37,6 +37,10 @@
       };
   in {
     homeConfigurations = {
+      "jt@nix-desktop" = mkHome {
+        user = "jt";
+        host = "nix-desktop";
+      };
       "jt@nix-t14" = mkHome {
         user = "jt";
         host = "nix-t14";

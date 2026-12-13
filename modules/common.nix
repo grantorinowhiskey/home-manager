@@ -125,6 +125,19 @@
     };
   };
 
+  programs.git = {
+    enable = true;
+
+    settings = {
+      user = {
+        name = "jt";
+        email = "92628121+grantorinowhiskey@users.noreply.github.com";
+      };
+
+    init.defaultBranch = "main";
+    };
+  };
+
   programs.helix = {
     enable = true;
     settings = {

@@ -1,4 +1,22 @@
-{pkgs, ...}: {
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}: let
+  fish = "${config.programs.fish.package}/bin/fish";
+
+  # POSIX-compatible so it can be sourced by bash, dash/sh and zsh alike.
+  handOffToFish = login: ''
+    case $- in
+      *i*)
+        if [ -z "''${FISH_NO_AUTO_START-}" ]; then
+          exec ${fish}${lib.optionalString login " --login"}
+        fi
+        ;;
+    esac
+  '';
+in {
   # This value determines the Home Manager release that your configuration is
   # compatible with. This helps avoid breakage when a new Home Manager release
   # introduces backwards incompatible changes.
@@ -43,18 +61,27 @@
 
   # Home Manager is pretty good at managing dotfiles. The primary way to manage
   # plain files is through 'home.file'.
-  home.file = {
-    # # Building this configuration will create a copy of 'dotfiles/screenrc' in
-    # # the Nix store. Activating the configuration will then make '~/.screenrc' a
-    # # symlink to the Nix store copy.
-    # ".screenrc".source = dotfiles/screenrc;
+  home.file = lib.mkMerge [
+    {
+      # # Building this configuration will create a copy of 'dotfiles/screenrc' in
+      # # the Nix store. Activating the configuration will then make '~/.screenrc' a
+      # # symlink to the Nix store copy.
+      # ".screenrc".source = dotfiles/screenrc;
 
-    # # You can also set the file content immediately.
-    # ".gradle/gradle.properties".text = ''
-    #   org.gradle.console=verbose
-    #   org.gradle.daemon.idletimeout=3600000
-    # '';
-  };
+      # # You can also set the file content immediately.
+      # ".gradle/gradle.properties".text = ''
+      #   org.gradle.console=verbose
+      #   org.gradle.daemon.idletimeout=3600000
+      # '';
+    }
+
+    # Same hand-off if zsh happens to be the login shell. Skipped when the zsh
+    # module manages ~/.zshrc and ~/.zprofile itself.
+    (lib.mkIf (!config.programs.zsh.enable) {
+      ".zprofile".text = handOffToFish true;
+      ".zshrc".text = handOffToFish false;
+    })
+  ];
 
   home.sessionPath = [
     "$HOME/scripts"
@@ -108,6 +135,20 @@
     enable = true;
   };
 
+  # Hand every interactive shell over to Fish, regardless of which shell is
+  # configured as the login shell for the user. This makes SSH logins, local
+  # TTYs and terminal emulators all end up in Fish.
+  #
+  # ~/.profile is read by login shells (bash via ~/.bash_profile, and POSIX
+  # sh/dash directly), while ~/.bashrc is read by interactive non-login bash.
+  # Non-interactive shells (scripts, scp, nix builds, etc.) are left alone.
+  # Set FISH_NO_AUTO_START=1 to keep the original shell for one session.
+  programs.bash = {
+    enable = true;
+    profileExtra = handOffToFish true;
+    bashrcExtra = handOffToFish false;
+  };
+
   programs.fish = {
     enable = true;
     interactiveShellInit = ''
@@ -134,7 +175,7 @@
         email = "92628121+grantorinowhiskey@users.noreply.github.com";
       };
 
-    init.defaultBranch = "main";
+      init.defaultBranch = "main";
     };
   };
 
@@ -187,7 +228,7 @@
   programs.opencode = {
     enable = true;
   };
-  
+
   programs.starship = {
     enable = true;
     enableFishIntegration = true;

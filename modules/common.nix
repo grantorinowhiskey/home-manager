@@ -192,7 +192,7 @@ in {
         character = "╎";
         skip-levers = 1;
       };
-      theme = "adwaita-dark";
+      theme = "catppuccin_mocha";
     };
   };
 

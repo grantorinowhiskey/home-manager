@@ -16,6 +16,18 @@
         ;;
     esac
   '';
+
+  yaziFlavors = pkgs.fetchFromGitHub {
+    owner = "yazi-rs";
+    repo = "flavors";
+    rev = "4c8d7064eabd6b991218845c90e8cdd6b0092c85";
+    hash = "sha256-RmFlZbveaR0Z1lBRtj6k2u/zH5M1yGnyyDXw/MRziI0=";
+  };
+
+  catppuccinMocha = pkgs.runCommand "catppuccin-mocha-yazi" {} ''
+    mkdir -p $out
+    cp -r ${yaziFlavors}/catppuccin-mocha.yazi/. $out/
+  '';
 in {
   # This value determines the Home Manager release that your configuration is
   # compatible with. This helps avoid breakage when a new Home Manager release
@@ -250,6 +262,11 @@ in {
     enableFishIntegration = true;
     shellWrapperName = "yy";
     plugins.ouch = pkgs.yaziPlugins.ouch;
+    flavors.catppuccin-mocha = catppuccinMocha;
+    theme.flavor = {
+      dark = "catppuccin-mocha";
+      light = "catppuccin-mocha";
+    };
     settings = {
       plugin.prepend_previewers = [
         {

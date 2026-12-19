@@ -111,6 +111,25 @@ in {
   # Let Home Manager install and manage itself.
   programs.home-manager.enable = true;
 
+  # Standard-XDG-mappar med svenska namn (samma som xdg-user-dirs sv-locale).
+  # Oanvända kategorier sätts till null så att Home Managers engelska
+  # standardvärden inte deklareras ändå. Kommentera bort null för att börja
+  # använda dem, t.ex. publicShare = "${config.home.homeDirectory}/Publikt";.
+  xdg.userDirs = {
+    enable = true;
+    createDirectories = true;
+
+    desktop = "${config.home.homeDirectory}/Skrivbord";
+    documents = "${config.home.homeDirectory}/Dokument";
+    download = "${config.home.homeDirectory}/Hämtningar";
+    music = "${config.home.homeDirectory}/Musik";
+    pictures = "${config.home.homeDirectory}/Bilder";
+    publicShare = null; # ~/Publikt
+    templates = null; # ~/Mallar
+    videos = "${config.home.homeDirectory}/Video";
+    projects = "${config.home.homeDirectory}/Projekt";
+  };
+
   # atuin
   programs.atuin = {
     enable = true;

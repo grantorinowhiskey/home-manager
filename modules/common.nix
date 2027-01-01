@@ -48,7 +48,6 @@ in {
     aria2
     bash-language-server
     bottom
-    # comma # enabled through nix-index
     curl
     docker-compose-language-service
     duf
@@ -57,7 +56,6 @@ in {
     fzf
     git
     gocryptfs
-    htop
     lazydocker
     lazygit
     lolcat
@@ -308,18 +306,6 @@ in {
         desc = "Compress with ouch";
       }
     ];
-  };
-
-  programs.zellij = {
-    enable = true;
-    enableFishIntegration = false; # annoying with terminals in IDE's and such
-    settings = {
-      default_shell = "fish";
-      on_force_close = "detach";
-      copy_on_select = true;
-      # theme = "default";
-      show_startup_tips = false;
-    };
   };
 
   programs.zoxide = {

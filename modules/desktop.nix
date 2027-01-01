@@ -47,5 +47,4 @@
     };
   };
 
-  programs.zellij.settings.copy_command = "wl-copy";
 }
